@@ -38,7 +38,8 @@ FOOTER_TEXT = "ArchiVision 3D — Designed & Developed by MS (Maira & Shiza) | A
 TEAM_MEMBERS = ["Maira", "Shiza"]
 DEFAULT_REG = "[Reg. No.]"
 
-MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
+
 
 PLOT_PRESETS = {
     "3 Marla (20' × 35')": (20.0, 35.0),
