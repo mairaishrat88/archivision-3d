@@ -256,6 +256,9 @@ CSS_TEMPLATE = """
 /* ---- inputs ---- */
 .stApp .stTextInput input, .stApp .stTextArea textarea, .stApp .stNumberInput input {
     background: __INPUT__ !important; color: __TEXT__ !important; border-color: __BORDER__ !important; border-radius: 2px !important; }
+.stApp .stTextInput input::placeholder, .stApp .stTextArea textarea::placeholder {
+    color: __MUTED__ !important; opacity: 1 !important; }
+.stApp [data-testid="InputInstructions"] { color: __MUTED__ !important; }
 .stApp [data-baseweb="input"], .stApp [data-baseweb="base-input"], .stApp [data-baseweb="textarea"] {
     background: __INPUT__ !important; border-color: __BORDER__ !important; border-radius: 2px !important; }
 .stApp .stNumberInput button { background: __INPUT__ !important; color: __TEXT__ !important; }
