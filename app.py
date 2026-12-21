@@ -24,7 +24,6 @@ load_dotenv()
 
 st.set_page_config(
     page_title="ArchiVision 3D",
-    page_icon="🏛️",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -114,22 +113,25 @@ COST_SPLITS = {
     ],
 }
 
+FONT_BODY = "Inter, Segoe UI, Arial, sans-serif"
+FONT_MONO = "JetBrains Mono, Consolas, monospace"
+
 THEMES = {
     "dark": {
-        "name": "Dark AutoCAD Blueprint",
-        "bg": "#071426", "panel": "#0E2038", "input": "#12294A", "text": "#CFE8FF",
-        "muted": "#7FA6C9", "accent": "#00D4FF", "accent2": "#FFC857", "border": "#1F4A78",
-        "grid": "rgba(0,212,255,0.14)", "plot_bg": "#08182C", "room_border": "#BDEBFF",
-        "slab": "#16385F", "btn": "#0B3A63", "btn_text": "#E6F6FF",
-        "window": "#7DF9FF", "door": "#FFB300",
+        "name": "Dark blueprint",
+        "bg": "#0B1120", "panel": "#111827", "input": "#0E1626", "text": "#E2E8F0",
+        "muted": "#94A3B8", "accent": "#38BDF8", "accent2": "#D6A64B", "border": "#243044",
+        "grid": "rgba(56,189,248,0.12)", "plot_bg": "#0D1424", "room_border": "#CBD5E1",
+        "slab": "#1B2A41", "btn": "#111827", "btn_text": "#E2E8F0", "on_accent": "#0B1120",
+        "window": "#7DD3FC", "door": "#F59E0B",
     },
     "light": {
-        "name": "Light Architectural Studio",
-        "bg": "#F4EFE6", "panel": "#FFFFFF", "input": "#FFFDF8", "text": "#2A2622",
-        "muted": "#7A6F63", "accent": "#B4572A", "accent2": "#2F6F6B", "border": "#D8CDBB",
-        "grid": "rgba(70,60,50,0.14)", "plot_bg": "#FBF7EF", "room_border": "#3A332C",
-        "slab": "#D9CFBC", "btn": "#B4572A", "btn_text": "#FFFFFF",
-        "window": "#2E86C1", "door": "#C0392B",
+        "name": "Light studio",
+        "bg": "#F8F6F1", "panel": "#FFFFFF", "input": "#FFFFFF", "text": "#1E293B",
+        "muted": "#64748B", "accent": "#B45309", "accent2": "#0F766E", "border": "#D9D3C7",
+        "grid": "rgba(30,41,59,0.10)", "plot_bg": "#FCFBF8", "room_border": "#1E293B",
+        "slab": "#E3DDD0", "btn": "#FFFFFF", "btn_text": "#1E293B", "on_accent": "#FFFFFF",
+        "window": "#0369A1", "door": "#B45309",
     },
 }
 
@@ -208,95 +210,143 @@ def demo_params(name, model):
 # =============================================================================
 CSS_TEMPLATE = """
 <style>
-.stApp, [data-testid="stAppViewContainer"] { background: __BG__ !important; color: __TEXT__ !important; }
-[data-testid="stHeader"] { background: transparent !important; }
-[data-testid="stSidebar"] { background: __PANEL__ !important; border-right: 1px solid __BORDER__; }
-.stApp p, .stApp label, .stApp li, .stApp h1, .stApp h2, .stApp h3, .stApp h4,
-[data-testid="stWidgetLabel"] p, [data-testid="stMarkdownContainer"] { color: __TEXT__; }
-.stApp [data-testid="stCaptionContainer"] { color: __MUTED__ !important; }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+/* ---- canvas, width safety, typography ---- */
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] { background: __BG__ !important; color: __TEXT__ !important; }
+.stApp, .block-container, [data-testid="stMainBlockContainer"] { max-width: 100% !important; overflow-x: hidden !important; }
+.stApp { font-family: 'Inter', 'Segoe UI', Arial, sans-serif; }
+.stApp .block-container, .stApp [data-testid="stMainBlockContainer"] { padding: 1.6rem 2.2rem 3rem 2.2rem !important; width: 100%; }
+.stApp [data-testid="stHorizontalBlock"], .stApp [data-testid="stDataFrame"],
+.stApp [data-testid="stPlotlyChart"], .stApp .js-plotly-plot { max-width: 100% !important; }
+.stApp .stButton > button, .stApp .stDownloadButton > button { max-width: 100%; white-space: normal; }
+.stApp .kpi-card, .stApp .note-card, .stApp .banner, .stApp .legend-bar, .stApp .studio-card {
+    box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; }
+.stApp h1, .stApp h2, .stApp h3, .stApp h4 { font-family: 'Space Grotesk', 'Inter', sans-serif;
+    letter-spacing: 0.01em; color: __TEXT__; }
+.stApp p, .stApp label, .stApp li, [data-testid="stWidgetLabel"] p, [data-testid="stMarkdownContainer"] { color: __TEXT__; }
+.stApp [data-testid="stCaptionContainer"], .stApp [data-testid="stCaptionContainer"] p { color: __MUTED__ !important; }
+
+/* ---- header, toolbar and sidebar open/close controls (visible in both themes) ---- */
+[data-testid="stHeader"] { background: __BG__ !important; border-bottom: 1px solid __BORDER__ !important; }
+[data-testid="stDecoration"] { display: none !important; }
+[data-testid="stHeader"] button, [data-testid="stHeader"] a, [data-testid="stToolbar"] button,
+[data-testid="stMainMenu"] button { color: __TEXT__ !important; background: transparent !important; opacity: 1 !important; }
+[data-testid="stHeader"] span, [data-testid="stToolbar"] span, [data-testid="stHeader"] svg,
+[data-testid="stToolbar"] svg { color: __TEXT__ !important; }
+[data-testid="stHeader"] svg path[fill]:not([fill="none"]), [data-testid="stToolbar"] svg path[fill]:not([fill="none"]) { fill: __TEXT__ !important; }
+[data-testid="stHeader"] svg path[stroke]:not([stroke="none"]), [data-testid="stToolbar"] svg path[stroke]:not([stroke="none"]) { stroke: __TEXT__ !important; }
+[data-testid="stHeader"] button:hover, [data-testid="stToolbar"] button:hover { background: __INPUT__ !important; color: __ACCENT__ !important; }
+[data-testid="collapsedControl"], [data-testid="stSidebarCollapsedControl"], [data-testid="stExpandSidebarButton"] {
+    background: __PANEL__ !important; border: 1px solid __ACCENT__ !important; border-radius: 3px !important;
+    opacity: 1 !important; visibility: visible !important; }
+[data-testid="collapsedControl"] *, [data-testid="stSidebarCollapsedControl"] *, [data-testid="stExpandSidebarButton"] * {
+    color: __ACCENT__ !important; opacity: 1 !important; }
+[data-testid="collapsedControl"] svg path[fill]:not([fill="none"]), [data-testid="stExpandSidebarButton"] svg path[fill]:not([fill="none"]) { fill: __ACCENT__ !important; }
+[data-testid="collapsedControl"] svg path[stroke]:not([stroke="none"]), [data-testid="stExpandSidebarButton"] svg path[stroke]:not([stroke="none"]) { stroke: __ACCENT__ !important; }
+[data-testid="stSidebarCollapseButton"] button { background: __INPUT__ !important; border: 1px solid __BORDER__ !important;
+    border-radius: 3px !important; opacity: 1 !important; visibility: visible !important; }
+[data-testid="stSidebarCollapseButton"], [data-testid="stSidebarCollapseButton"] * { color: __TEXT__ !important; opacity: 1 !important; }
+[data-testid="stSidebarCollapseButton"] svg path[fill]:not([fill="none"]) { fill: __TEXT__ !important; }
+[data-testid="stSidebarCollapseButton"] svg path[stroke]:not([stroke="none"]) { stroke: __TEXT__ !important; }
+[data-testid="stSidebarCollapseButton"] button:hover, [data-testid="collapsedControl"]:hover,
+[data-testid="stExpandSidebarButton"]:hover { border-color: __ACCENT__ !important; }
+[data-testid="stSidebar"] { background: __PANEL__ !important; border-right: 1px solid __BORDER__ !important; }
+
+/* ---- inputs ---- */
 .stApp .stTextInput input, .stApp .stTextArea textarea, .stApp .stNumberInput input {
-    background: __INPUT__ !important; color: __TEXT__ !important; border-color: __BORDER__ !important; }
+    background: __INPUT__ !important; color: __TEXT__ !important; border-color: __BORDER__ !important; border-radius: 2px !important; }
+.stApp [data-baseweb="input"], .stApp [data-baseweb="base-input"], .stApp [data-baseweb="textarea"] {
+    background: __INPUT__ !important; border-color: __BORDER__ !important; border-radius: 2px !important; }
 .stApp .stNumberInput button { background: __INPUT__ !important; color: __TEXT__ !important; }
 .stApp [data-baseweb="select"] > div { background: __INPUT__ !important; color: __TEXT__ !important;
-    border-color: __BORDER__ !important; }
+    border-color: __BORDER__ !important; border-radius: 2px !important; }
 .stApp [data-baseweb="select"] div, .stApp [data-baseweb="select"] span { color: __TEXT__ !important; }
 div[data-baseweb="popover"] ul, div[data-baseweb="popover"] li, [role="listbox"], [role="option"] {
     background: __INPUT__ !important; color: __TEXT__ !important; }
-[data-testid="stFileUploaderDropzone"] { background: __INPUT__ !important; border-color: __BORDER__ !important; }
+[data-testid="stFileUploaderDropzone"] { background: __INPUT__ !important; border: 1px dashed __BORDER__ !important; border-radius: 2px; }
 [data-testid="stFileUploaderDropzone"] span, [data-testid="stFileUploaderDropzone"] small,
 [data-testid="stFileUploaderDropzone"] div { color: __TEXT__ !important; }
-[data-testid="stExpander"] { border: 1px solid __BORDER__ !important; background: __PANEL__ !important;
-    border-radius: 10px; }
-.stApp button[data-baseweb="tab"] p { color: __TEXT__ !important; font-weight: 600; }
-.stApp div[data-baseweb="tab-highlight"] { background: __ACCENT__ !important; }
-.stApp .stButton > button, .stApp .stDownloadButton > button,
-.stApp [data-testid="stFormSubmitButton"] > button {
-    background: __BTN__ !important; color: __BTNTXT__ !important; border: 1px solid __ACCENT__ !important;
-    border-radius: 8px; font-weight: 600; }
-.stApp .stButton > button:hover, .stApp .stDownloadButton > button:hover,
-.stApp [data-testid="stFormSubmitButton"] > button:hover { filter: brightness(1.15); border-color: __ACCENT2__ !important; }
-.stApp .stButton > button:disabled { opacity: 0.45; }
-.stApp .hero-card { position: relative; overflow: hidden; border-radius: 18px; padding: 22px 28px 18px 28px;
-    border: 1px solid __BORDER__; margin-bottom: 6px; box-shadow: 0 8px 30px rgba(0,0,0,0.18);
-    background: linear-gradient(120deg, __PANEL__ 0%, __INPUT__ 55%, __ACCENT_SOFT__ 100%); }
-.stApp .hero-card::after { content: ""; position: absolute; right: -70px; top: -70px; width: 240px; height: 240px;
-    border-radius: 50%; background: radial-gradient(circle, __ACCENT_SOFT__ 0%, rgba(0,0,0,0) 70%); }
-.stApp .hero-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-.stApp .hero-title { font-size: 2.7rem; font-weight: 800; letter-spacing: 1px; line-height: 1.15; margin: 10px 0 2px 0;
-    background: linear-gradient(90deg, __ACCENT__, __ACCENT2__); -webkit-background-clip: text;
-    background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
-.stApp .hero-sub { color: __MUTED__; font-size: 1.0rem; margin-bottom: 12px; }
-.stApp .hero-chips span { display: inline-block; margin: 0 8px 4px 0; padding: 3px 12px; border-radius: 8px;
-    background: __ACCENT_FAINT__; border: 1px solid __BORDER__; color: __TEXT__; font-size: 0.8rem; }
-.stApp .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px;
-    border: 1px solid #2ECC71; background: rgba(46,204,113,0.12); color: #2ECC71; font-weight: 700;
-    font-size: 0.82rem; }
-.stApp .status-pill.warn { border-color: __ACCENT2__; background: __ACCENT_FAINT__; color: __ACCENT2__; }
-.stApp .status-dot { animation: avblink 1.6s ease-in-out infinite; }
-@keyframes avblink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-.stApp .ms-badge { display: inline-block; padding: 5px 14px; border-radius: 999px; border: 1px solid __ACCENT__;
-    background: __PANEL__; color: __ACCENT__; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.5px; }
-.stApp .kpi-card { background: __PANEL__; border: 1px solid __BORDER__; border-left: 4px solid __ACCENT__;
-    border-radius: 12px; padding: 14px 16px; min-height: 108px; }
-.stApp .kpi-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 1px; color: __MUTED__; }
-.stApp .kpi-value { font-size: 1.55rem; font-weight: 800; color: __TEXT__; margin: 4px 0 2px 0; }
-.stApp .kpi-sub { font-size: 0.78rem; color: __MUTED__; }
-.stApp .team-box { background: __INPUT__; border: 1px solid __BORDER__; border-radius: 12px; padding: 12px 14px; }
-.stApp .team-title { font-weight: 800; color: __ACCENT__; margin-bottom: 6px; letter-spacing: 0.5px; }
-.stApp .team-row { display: flex; justify-content: space-between; padding: 3px 0; color: __TEXT__; }
-.stApp .banner { background: __PANEL__; border: 1px dashed __ACCENT__; border-radius: 10px; padding: 10px 16px;
-    margin: 6px 0 10px 0; color: __TEXT__; font-weight: 600; }
-.stApp .banner b { color: __ACCENT2__; }
-.stApp .note-card { background: __PANEL__; border: 1px solid __BORDER__; border-radius: 12px;
-    padding: 12px 16px; margin-bottom: 8px; color: __TEXT__; }
-.stApp .note-card b { color: __ACCENT__; }
-.stApp .av-footer { text-align: center; color: __MUTED__; border-top: 1px solid __BORDER__;
-    margin-top: 36px; padding: 16px 0 6px 0; font-size: 0.86rem; }
-/* ---- alerts, expander headers, metrics, inputs (no white boxes in dark mode) ---- */
-.stApp [data-testid="stAlert"], .stApp .stAlert { background: __PANEL__ !important; border: 1px solid __BORDER__ !important;
-    border-left: 4px solid __ACCENT__ !important; border-radius: 10px !important; }
-.stApp [data-testid="stAlert"] *, .stApp .stAlert * { color: __TEXT__ !important; }
-.stApp [data-testid="stAlertContainer"] { background: transparent !important; }
-.stApp [data-testid="stExpander"] details { background: __PANEL__ !important; border-radius: 10px; }
-.stApp [data-testid="stExpander"] summary { background: __PANEL__ !important; color: __TEXT__ !important;
-    border-radius: 10px; }
-.stApp [data-testid="stExpander"] summary:hover { background: __INPUT__ !important; }
-.stApp [data-testid="stExpander"] summary p, .stApp [data-testid="stExpander"] summary span,
-.stApp [data-testid="stExpander"] summary svg { color: __TEXT__ !important; fill: __TEXT__ !important; }
-.stApp [data-testid="stMetric"] { background: __PANEL__ !important; border: 1px solid __BORDER__ !important;
-    border-radius: 12px; padding: 10px 14px; }
-.stApp [data-testid="stMetricLabel"], .stApp [data-testid="stMetricLabel"] * { color: __MUTED__ !important; }
-.stApp [data-testid="stMetricValue"], .stApp [data-testid="stMetricValue"] * { color: __TEXT__ !important; }
-.stApp [data-baseweb="input"], .stApp [data-baseweb="base-input"], .stApp [data-baseweb="textarea"] {
-    background: __INPUT__ !important; border-color: __BORDER__ !important; }
-.stApp [data-testid="stForm"] { border-color: __BORDER__ !important; background: __PANEL__ !important; }
+.stApp [data-testid="stForm"] { border: 1px solid __BORDER__ !important; background: __PANEL__ !important; border-radius: 2px; }
 .stApp [data-testid="stTickBarMin"], .stApp [data-testid="stTickBarMax"] { color: __MUTED__ !important; }
 .stApp [data-testid="stSlider"] [data-testid="stThumbValue"] { color: __ACCENT__ !important; }
-.stApp .legend-bar { display: flex; flex-wrap: wrap; gap: 10px 18px; background: __PANEL__; border: 1px solid __BORDER__;
-    border-radius: 10px; padding: 10px 16px; margin: 6px 0 4px 0; }
-.stApp .legend-item { display: inline-flex; align-items: center; gap: 8px; color: __TEXT__; font-size: 0.86rem; }
-.stApp .legend-swatch { width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid __TEXT__;
-    display: inline-block; }
+
+/* ---- buttons ---- */
+.stApp [data-testid="stBaseButton-secondary"], .stApp [data-testid="stBaseButton-secondaryFormSubmit"] {
+    background: transparent !important; color: __TEXT__ !important; border: 1px solid __BORDER__ !important;
+    border-radius: 2px !important; font-weight: 500; }
+.stApp [data-testid="stBaseButton-secondary"] p, .stApp [data-testid="stBaseButton-secondaryFormSubmit"] p { color: __TEXT__ !important; }
+.stApp [data-testid="stBaseButton-secondary"]:hover, .stApp [data-testid="stBaseButton-secondaryFormSubmit"]:hover {
+    border-color: __ACCENT__ !important; background: __ACCENT_FAINT__ !important; }
+.stApp [data-testid="stBaseButton-primary"], .stApp [data-testid="stBaseButton-primaryFormSubmit"] {
+    background: __ACCENT__ !important; color: __ONACCENT__ !important; border: 1px solid __ACCENT__ !important;
+    border-radius: 2px !important; font-weight: 600; letter-spacing: 0.02em; }
+.stApp [data-testid="stBaseButton-primary"] p, .stApp [data-testid="stBaseButton-primaryFormSubmit"] p { color: __ONACCENT__ !important; }
+.stApp [data-testid="stBaseButton-primary"]:hover { filter: brightness(1.08); }
+.stApp [data-testid^="stBaseButton"]:disabled { opacity: 0.4; }
+
+/* ---- tabs, expanders, alerts, metrics ---- */
+.stApp button[data-baseweb="tab"] p { color: __TEXT__ !important; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; }
+.stApp div[data-baseweb="tab-highlight"] { background: __ACCENT__ !important; }
+.stApp div[data-baseweb="tab-border"] { background: __BORDER__ !important; }
+.stApp [data-testid="stExpander"] { border: 1px solid __BORDER__ !important; border-radius: 2px !important; background: __PANEL__ !important; }
+.stApp [data-testid="stExpander"] details { background: __PANEL__ !important; border-radius: 2px; }
+.stApp [data-testid="stExpander"] summary { background: __PANEL__ !important; color: __TEXT__ !important; border-radius: 2px; }
+.stApp [data-testid="stExpander"] summary:hover { background: __INPUT__ !important; }
+.stApp [data-testid="stExpander"] summary p { color: __ACCENT__ !important; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.stApp [data-testid="stExpander"] summary span, .stApp [data-testid="stExpander"] summary svg { color: __TEXT__ !important; fill: __TEXT__ !important; }
+.stApp [data-testid="stAlert"], .stApp .stAlert { background: __PANEL__ !important; border: 1px solid __BORDER__ !important;
+    border-left: 3px solid __ACCENT__ !important; border-radius: 2px !important; }
+.stApp [data-testid="stAlert"] *, .stApp .stAlert * { color: __TEXT__ !important; }
+.stApp [data-testid="stAlertContainer"] { background: transparent !important; }
+.stApp [data-testid="stMetric"] { background: __PANEL__ !important; border: 1px solid __BORDER__ !important;
+    border-radius: 2px; padding: 10px 14px; }
+.stApp [data-testid="stMetricLabel"], .stApp [data-testid="stMetricLabel"] * { color: __MUTED__ !important; }
+.stApp [data-testid="stMetricValue"], .stApp [data-testid="stMetricValue"] * { color: __TEXT__ !important;
+    font-family: 'JetBrains Mono', monospace; }
+
+/* ---- studio components ---- */
+.stApp .hero { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;
+    border-bottom: 1px solid __BORDER__; padding: 4px 0 14px 0; margin-bottom: 14px; }
+.stApp .hero-title { font-family: 'Space Grotesk', sans-serif; font-size: 2.3rem; font-weight: 700; letter-spacing: 0.02em;
+    line-height: 1.1; color: __TEXT__; }
+.stApp .hero-title span { color: __ACCENT__; }
+.stApp .hero-sub { color: __MUTED__; font-size: 0.95rem; margin-top: 4px; }
+.stApp .hero-meta { text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: __MUTED__;
+    text-transform: uppercase; letter-spacing: 0.08em; line-height: 2.0; }
+.stApp .status-tag { display: inline-block; border: 1px solid __BORDER__; padding: 1px 10px; color: __TEXT__; }
+.stApp .status-tag .dot { color: #34D399; }
+.stApp .status-tag.warn .dot { color: __ACCENT2__; }
+.stApp .sec-label { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: __ACCENT__; border-bottom: 1px solid __BORDER__; padding-bottom: 6px; margin: 20px 0 12px 0; }
+.stApp .sub-label { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: __MUTED__; margin: 12px 0 2px 0; }
+.stApp .kpi-card { background: __PANEL__; border: 1px solid __BORDER__; border-top: 2px solid __ACCENT__; border-radius: 2px;
+    padding: 12px 14px; min-height: 100px; }
+.stApp .kpi-label { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; text-transform: uppercase;
+    letter-spacing: 0.1em; color: __MUTED__; }
+.stApp .kpi-value { font-family: 'JetBrains Mono', monospace; font-size: 1.3rem; font-weight: 500; color: __TEXT__; margin: 6px 0 2px 0; }
+.stApp .kpi-sub { font-size: 0.76rem; color: __MUTED__; }
+.stApp .studio-card { background: __INPUT__; border: 1px solid __BORDER__; border-radius: 2px; padding: 12px 14px; }
+.stApp .studio-title { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; letter-spacing: 0.14em; color: __ACCENT__;
+    border-bottom: 1px solid __BORDER__; padding-bottom: 6px; margin-bottom: 6px; }
+.stApp .studio-row { padding: 2px 0; color: __TEXT__; font-size: 0.95rem; }
+.stApp .studio-foot { margin-top: 6px; padding-top: 6px; border-top: 1px solid __BORDER__; color: __MUTED__;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.stApp .banner { background: __PANEL__; border: 1px solid __BORDER__; border-left: 3px solid __ACCENT__; border-radius: 2px;
+    padding: 10px 16px; margin: 6px 0 10px 0; color: __TEXT__; }
+.stApp .banner b { color: __ACCENT__; font-family: 'JetBrains Mono', monospace; font-weight: 500; }
+.stApp .note-card { background: __PANEL__; border: 1px solid __BORDER__; border-left: 3px solid __ACCENT__; border-radius: 2px;
+    padding: 12px 16px; margin-bottom: 8px; color: __TEXT__; }
+.stApp .note-card b { color: __ACCENT__; font-family: 'Space Grotesk', sans-serif; }
+.stApp .legend-bar { display: flex; flex-wrap: wrap; gap: 10px 20px; background: __PANEL__; border: 1px solid __BORDER__;
+    border-radius: 2px; padding: 10px 16px; margin: 6px 0 4px 0; }
+.stApp .legend-item { display: inline-flex; align-items: center; gap: 8px; color: __TEXT__; font-size: 0.84rem; }
+.stApp .legend-swatch { width: 16px; height: 16px; border: 1px solid __TEXT__; display: inline-block; }
+.stApp .av-footer { text-align: center; color: __MUTED__; border-top: 1px solid __BORDER__; margin-top: 36px;
+    padding: 16px 0 6px 0; font-size: 0.82rem; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.04em; }
 </style>
 """
 
@@ -307,9 +357,8 @@ def inject_css(theme):
         "__BG__": theme["bg"], "__PANEL__": theme["panel"], "__INPUT__": theme["input"],
         "__TEXT__": theme["text"], "__MUTED__": theme["muted"], "__ACCENT__": theme["accent"],
         "__ACCENT2__": theme["accent2"], "__BORDER__": theme["border"], "__BTN__": theme["btn"],
-        "__BTNTXT__": theme["btn_text"],
-        "__ACCENT_SOFT__": hex_to_rgba(theme["accent"], 0.22),
-        "__ACCENT_FAINT__": hex_to_rgba(theme["accent"], 0.09),
+        "__BTNTXT__": theme["btn_text"], "__ONACCENT__": theme["on_accent"],
+        "__ACCENT_FAINT__": hex_to_rgba(theme["accent"], 0.10),
     }
     for token, value in tokens.items():
         css = css.replace(token, value)
@@ -336,6 +385,7 @@ def hex_to_rgba(hex_color, alpha):
 def init_state():
     st.session_state.setdefault("history", [])
     st.session_state.setdefault("active_idx", 0)
+    st.session_state.setdefault("view", "setup")
     st.session_state.setdefault("preset", "5 Marla (25' × 45')")
     st.session_state.setdefault("plot_w", 25.0)
     st.session_state.setdefault("plot_l", 45.0)
@@ -771,6 +821,7 @@ class AIError(Exception):
 def extract_json(text):
     if not text or not text.strip():
         raise ValueError("The AI returned an empty response.")
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
     cleaned = re.sub(r"^```(?:json|JSON)?\s*", "", text.strip())
     cleaned = re.sub(r"\s*```$", "", cleaned)
     start, end = cleaned.find("{"), cleaned.rfind("}")
@@ -786,31 +837,34 @@ def run_ai(model, user_prompt, retries=1):
     key = get_api_key()
     if not key:
         raise AIError("No Groq API key found. Add GROQ_API_KEY to .streamlit/secrets.toml, a .env file, "
-                      "or paste one in the sidebar 'API Key' box.")
-    client = Groq(api_key=key, timeout=90.0, max_retries=1)
-    last_error = None
-    for _ in range(retries + 1):
+                      "or paste one in the sidebar 'API key' box.")
+    client = Groq(api_key=key, timeout=120.0, max_retries=1)
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user_prompt}]
+    last_error, json_mode = None, True
+    for _ in range(retries + 2):  # one extra attempt so a model without JSON mode can fall back
         try:
-            response = client.chat.completions.create(
-                model=model,
-                messages=[{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user_prompt}],
-                temperature=0.3, max_tokens=6000, response_format={"type": "json_object"},
-            )
+            kwargs = dict(model=model, messages=messages, temperature=0.3, max_tokens=8000)
+            if json_mode:
+                kwargs["response_format"] = {"type": "json_object"}
+            response = client.chat.completions.create(**kwargs)
             return extract_json(response.choices[0].message.content)
         except groq.AuthenticationError:
             raise AIError("Groq rejected the API key (authentication failed). Please check GROQ_API_KEY.")
         except groq.RateLimitError:
-            raise AIError("Groq rate limit reached. Wait a moment, or switch to the other model, and try again.")
+            raise AIError("Groq rate limit reached. Wait a moment, or choose another model in the sidebar.")
         except groq.APIConnectionError:
             raise AIError("Could not reach the Groq API. Check your internet connection and try again.")
-        except groq.BadRequestError as exc:  # often 'json_validate_failed' — retry once
-            last_error = exc
+        except groq.NotFoundError:
+            raise AIError(f"Model '{model}' was not found on Groq. Choose another model in the sidebar.")
+        except groq.PermissionDeniedError:
+            raise AIError(f"Your Groq account cannot use '{model}'. Choose another model in the sidebar.")
+        except groq.BadRequestError as exc:  # JSON mode unsupported / json_validate_failed — retry without it
+            last_error, json_mode = exc, False
         except groq.APIStatusError as exc:
             raise AIError(f"Groq API error (HTTP {exc.status_code}). Please try again shortly.")
         except ValueError as exc:  # includes JSONDecodeError
             last_error = exc
-    raise AIError(f"The AI did not return a valid design after {retries + 1} attempts ({last_error}). "
-                  "Please try again or switch model.")
+    raise AIError(f"The model did not return a valid design ({last_error}). Please try again or choose another model.")
 
 
 # =============================================================================
@@ -1012,7 +1066,7 @@ def build_3d_figure(design, theme, floor_filter, cutaway, camera="Isometric"):
             zaxis=dict(title="Height (ft)", **axis), aspectmode="data", bgcolor=theme["plot_bg"],
             camera=camera_dict(camera), uirevision=camera,
         ),
-        paper_bgcolor=theme["plot_bg"], font=dict(color=theme["text"]), height=700,
+        paper_bgcolor=theme["plot_bg"], font=dict(color=theme["text"], family=FONT_BODY), height=700,
         margin=dict(l=0, r=0, t=10, b=0),
         legend=dict(bgcolor="rgba(0,0,0,0)", orientation="h", yanchor="bottom", y=0.0, x=0.0),
         hoverlabel=dict(bgcolor=theme["panel"], font_color=theme["text"]),
@@ -1059,7 +1113,7 @@ def build_2d_figure(design, theme, floor):
         size = int(max(8, min(12, min(r["w"], r["d"]) * 0.9)))
         fig.add_annotation(x=r["x"] + r["w"] / 2, y=r["y"] + r["d"] / 2, showarrow=False,
                            text=f"<b>{esc(r['name'])}</b><br>{fmt(r['w'])}' × {fmt(r['d'])}'",
-                           font=dict(size=size, color=theme["text"]))
+                           font=dict(size=size, color=theme["text"], family=FONT_MONO))
         windows, door = room_openings(r, plot_w, plot_l)
         for (ax, ay), (bx, by) in windows:
             wx += [ax, bx, None]
@@ -1108,7 +1162,7 @@ def build_2d_figure(design, theme, floor):
 
     fig.update_layout(
         height=720, margin=dict(l=10, r=10, t=30, b=10), paper_bgcolor=theme["plot_bg"],
-        plot_bgcolor=theme["plot_bg"], font=dict(color=theme["text"]),
+        plot_bgcolor=theme["plot_bg"], font=dict(color=theme["text"], family=FONT_BODY),
         legend=dict(orientation="h", y=1.04, x=0, bgcolor="rgba(0,0,0,0)"),
         xaxis=dict(range=[-5, plot_w + 5], showgrid=True, gridcolor=theme["grid"], zeroline=False, dtick=5,
                    tickfont=dict(color=theme["muted"])),
@@ -1152,14 +1206,14 @@ def fallback_elevation(design):
 
 def render_hero():
     ready = bool(get_api_key())
-    pill = ('<span class="status-pill"><span class="status-dot">●</span> AI Spatial Engine Ready</span>' if ready
-            else '<span class="status-pill warn"><span class="status-dot">●</span> API Key Needed</span>')
+    status = ('<span class="status-tag"><span class="dot">●</span> AI Spatial Engine Ready</span>' if ready
+              else '<span class="status-tag warn"><span class="dot">●</span> API key needed</span>')
     st.markdown(
-        f'<div class="hero-card"><div class="hero-top"><span class="ms-badge">{esc(BRAND_LINE)}</span>{pill}</div>'
-        f'<div class="hero-title">🏛️ {APP_NAME}</div>'
-        '<div class="hero-sub">AI-powered residential planner — from plot size to a walk-around 3D house model.</div>'
-        '<div class="hero-chips"><span>🧊 3D massing</span><span>📐 2D blueprints</span>'
-        '<span>🏡 Final house look</span><span>💰 PKR costing</span><span>✏️ Live refinements</span></div></div>',
+        '<div class="hero"><div>'
+        f'<div class="hero-title">ArchiVision <span>3D</span></div>'
+        '<div class="hero-sub">Residential spatial planning — from plot brief to 3D massing, floor plans and '
+        'bill of quantities.</div></div>'
+        f'<div class="hero-meta">{esc(BRAND_LINE)}<br>{status}</div></div>',
         unsafe_allow_html=True)
 
 
@@ -1425,7 +1479,7 @@ def build_exterior_figure(design, theme, camera="Isometric"):
     fig.update_layout(
         scene=dict(xaxis=hidden, yaxis=hidden, zaxis=hidden, aspectmode="data", bgcolor=theme["plot_bg"],
                    camera=camera_dict(camera), uirevision=camera),
-        paper_bgcolor=theme["plot_bg"], font=dict(color=theme["text"]), height=720,
+        paper_bgcolor=theme["plot_bg"], font=dict(color=theme["text"], family=FONT_BODY), height=720,
         margin=dict(l=0, r=0, t=10, b=0),
         legend=dict(bgcolor="rgba(0,0,0,0)", orientation="h", yanchor="bottom", y=0.0, x=0.0),
         hoverlabel=dict(bgcolor=theme["panel"], font_color=theme["text"]),
@@ -1441,7 +1495,7 @@ def build_cost_pie(costs, theme):
         hovertemplate="%{label}<br>PKR %{value:,.0f}<extra></extra>",
     ))
     fig.update_layout(height=340, margin=dict(l=0, r=0, t=10, b=0), paper_bgcolor=theme["plot_bg"],
-                      font=dict(color=theme["text"]), legend=dict(font=dict(size=11)))
+                      font=dict(color=theme["text"], family=FONT_BODY), legend=dict(font=dict(size=11)))
     return fig
 
 
@@ -1458,95 +1512,125 @@ def on_dim_change():
     st.session_state["preset"] = "Custom Dimensions"
 
 
+def go_setup():
+    st.session_state["view"] = "setup"
+
+
+def go_results():
+    st.session_state["view"] = "results"
+
+
+def section(label):
+    st.markdown(f'<div class="sec-label">{esc(label)}</div>', unsafe_allow_html=True)
+
+
+def sub_label(label):
+    st.markdown(f'<div class="sub-label">{esc(label)}</div>', unsafe_allow_html=True)
+
+
 def render_sidebar():
-    """Build the sidebar; return (theme, params, errors, generate_clicked)."""
+    """Minimal sidebar: theme, studio credits, project file, model. Returns (theme, model)."""
     with st.sidebar:
-        dark = st.toggle("🌙 Dark AutoCAD Blueprint Mode", value=True, key="dark_mode",
-                         help="Switch off for the Light Architectural Studio theme.")
+        sub_label("Theme")
+        dark = st.toggle("Dark blueprint mode (off = light studio)", value=True, key="dark_mode")
         theme = THEMES["dark" if dark else "light"]
         inject_css(theme)
-        st.caption(f"Theme: {theme['name']}")
 
-        rows = "".join(f'<div class="team-row"><span>👤 {esc(m)}</span></div>' for m in TEAM_MEMBERS)
-        st.markdown(f'<div class="team-box"><div class="team-title">TEAM MS • AIR UNIVERSITY</div>{rows}</div>',
-                    unsafe_allow_html=True)
+        sub_label("Studio")
+        rows = "".join(f'<div class="studio-row">{esc(m)}</div>' for m in TEAM_MEMBERS)
+        st.markdown(f'<div class="studio-card"><div class="studio-title">MS STUDIO</div>{rows}'
+                    '<div class="studio-foot">Air University</div></div>', unsafe_allow_html=True)
 
-        st.markdown("### 📐 Plot")
-        st.selectbox("Plot size preset", list(PLOT_PRESETS), key="preset", on_change=on_preset_change)
-        c1, c2 = st.columns(2)
-        plot_w = c1.number_input("Width (ft)", min_value=0.0, max_value=MAX_PLOT_SIDE, step=1.0, format="%.1f",
-                                 key="plot_w", on_change=on_dim_change)
-        plot_l = c2.number_input("Length (ft)", min_value=0.0, max_value=MAX_PLOT_SIDE, step=1.0, format="%.1f",
-                                 key="plot_l", on_change=on_dim_change)
-        if plot_w > 0 and plot_l > 0:
-            st.caption(f"Plot area: {plot_w * plot_l:,.0f} sq. ft. (≈ {plot_w * plot_l / MARLA_SQFT:.1f} Marla)")
-        facing = st.selectbox("Plot facing direction", FACINGS, index=0,
-                              help="Front (road side) of the plot — used for sun, Qibla and ventilation.")
-
-        st.markdown("### 🏢 Levels")
-        basement = st.radio("Basement", ["No", "Yes"], horizontal=True)
-        basement_purpose = ""
-        if basement == "Yes":
-            basement_purpose = st.selectbox("Basement Purpose", BASEMENT_PURPOSES)
-        floors_label = st.selectbox("Above-ground floors", list(FLOOR_OPTIONS))
-        floors = FLOOR_OPTIONS[floors_label]
-
-        st.markdown("### 🛏️ Rooms & Spaces")
-        if floors == 2:
-            bed_ground = st.number_input("Ground Floor Bedrooms", min_value=0, max_value=6, value=1, step=1)
-            bed_first = st.number_input("First Floor Bedrooms", min_value=0, max_value=6, value=2, step=1)
-        else:
-            bed_ground = st.slider("Bedrooms", 1, 8, 3)
-            bed_first = 0
-        washrooms = st.slider("Washrooms", 1, 8, 2)
-        stores = st.number_input("Store rooms", min_value=0, max_value=3, value=0, step=1)
-        balcony = st.radio("Balcony / Terrace", ["Yes", "No"], horizontal=True)
-        extras = st.multiselect("Additional spaces", EXTRAS, default=["Kitchen", "TV Lounge"])
-        room_pref = st.selectbox("Room size preference", ROOM_PREFS)
-
-        st.markdown("### 💰 Cost & Finish")
-        tier = st.selectbox("Finish tier", TIERS, index=1)
-        budget = st.number_input("Target budget (PKR Millions, optional)", min_value=0.0, max_value=1000.0,
-                                 value=0.0, step=0.5, format="%.1f", help="Leave at 0 for no target.")
-        custom = st.text_area("Custom instructions", max_chars=1000, height=100,
-                              placeholder="e.g. Ground floor bedroom for elderly parents; open American kitchen; "
-                                          "basement home theater & store")
-
-        st.markdown("### 🤖 AI Model")
-        model = st.selectbox("Groq model", MODELS)
-        if not get_api_key():
-            with st.expander("🔑 API key (session only)", expanded=True):
-                st.caption("No GROQ_API_KEY found in secrets / environment.")
-                st.text_input("Paste Groq API key", type="password", key="manual_api_key")
-
-        params = {
-            "plot_w": float(plot_w), "plot_l": float(plot_l), "preset": st.session_state["preset"],
-            "facing": facing, "basement": basement == "Yes", "basement_purpose": basement_purpose,
-            "floors": floors, "bedrooms_ground": int(bed_ground), "bedrooms_first": int(bed_first),
-            "bedrooms": int(bed_ground) + int(bed_first), "washrooms": int(washrooms), "stores": int(stores),
-            "balcony": balcony == "Yes", "extras": list(extras), "room_pref": room_pref, "tier": tier,
-            "budget": float(budget), "custom": custom.strip()[:1000], "model": model,
-        }
-        errors, warnings = validate_inputs(params)
-        for msg in errors:
-            st.error(msg)
-        for msg in warnings:
-            st.warning(msg)
-        generate = st.button("🚀 Generate Design", width="stretch", disabled=bool(errors), type="primary")
-
-        st.markdown("### 📂 Load Saved Project (.json)")
+        sub_label("Load saved project (.json)")
         uploaded = st.file_uploader("Project file", type=["json"], label_visibility="collapsed", key="loader")
-        if st.button("Restore Project", width="stretch", disabled=uploaded is None):
+        if st.button("Restore project", width="stretch", disabled=uploaded is None):
             try:
                 design = load_project(uploaded.getvalue())
                 add_version(design, f"Loaded: {uploaded.name[:30]}")
+                st.session_state["view"] = "results"
                 flash("success", f"Project '{uploaded.name}' restored as {design['label']}.")
                 st.rerun()
             except ValueError as exc:
                 st.error(f"Could not load project: {exc}")
             except Exception as exc:  # noqa: BLE001 — never crash on a bad upload
+                if type(exc).__name__ in ("RerunException", "StopException"):
+                    raise
                 st.error(f"Unexpected error while loading the file: {exc}")
-    return theme, params, errors, generate
+
+        sub_label("Model")
+        model = st.selectbox("Groq model", MODELS, key="model_sel")
+        if not get_api_key():
+            with st.expander("API key (session only)", expanded=True):
+                st.caption("No GROQ_API_KEY found in secrets / environment.")
+                st.text_input("Paste Groq API key", type="password", key="manual_api_key")
+    return theme, model
+
+
+def render_configurator(model):
+    """Studio configurator on the main page. Returns (params, errors, generate_clicked)."""
+    sub_label("Plot")
+    c1, c2, c3, c4 = st.columns([2.2, 1, 1, 1.4])
+    c1.selectbox("Plot size preset", list(PLOT_PRESETS), key="preset", on_change=on_preset_change)
+    plot_w = c2.number_input("Width (ft)", min_value=0.0, max_value=MAX_PLOT_SIDE, step=1.0, format="%.1f",
+                             key="plot_w", on_change=on_dim_change)
+    plot_l = c3.number_input("Length (ft)", min_value=0.0, max_value=MAX_PLOT_SIDE, step=1.0, format="%.1f",
+                             key="plot_l", on_change=on_dim_change)
+    facing = c4.selectbox("Facing direction", FACINGS, index=0,
+                          help="Front (road side) of the plot — used for sun, Qibla and ventilation.")
+    if plot_w > 0 and plot_l > 0:
+        st.caption(f"Plot area: {plot_w * plot_l:,.0f} sq. ft. (about {plot_w * plot_l / MARLA_SQFT:.1f} Marla)")
+
+    sub_label("Levels")
+    l1, l2, l3 = st.columns(3)
+    basement = l1.radio("Basement", ["No", "Yes"], horizontal=True)
+    basement_purpose = ""
+    if basement == "Yes":
+        basement_purpose = l2.selectbox("Basement purpose", BASEMENT_PURPOSES)
+    else:
+        l2.caption("Basement purpose: not applicable")
+    floors = FLOOR_OPTIONS[l3.selectbox("Above-ground floors", list(FLOOR_OPTIONS))]
+
+    sub_label("Programme")
+    r1, r2, r3, r4, r5 = st.columns(5)
+    if floors == 2:
+        bed_ground = r1.number_input("Ground floor bedrooms", min_value=0, max_value=6, value=1, step=1)
+        bed_first = r2.number_input("First floor bedrooms", min_value=0, max_value=6, value=2, step=1)
+    else:
+        bed_ground = r1.number_input("Bedrooms", min_value=1, max_value=8, value=3, step=1)
+        bed_first = 0
+        r2.caption("Single-storey: all bedrooms on the ground floor")
+    washrooms = r3.number_input("Washrooms", min_value=1, max_value=8, value=2, step=1)
+    stores = r4.number_input("Store rooms", min_value=0, max_value=3, value=0, step=1)
+    balcony = r5.radio("Balcony / terrace", ["Yes", "No"], horizontal=True)
+    extras = st.multiselect("Additional spaces", EXTRAS, default=["Kitchen", "TV Lounge"])
+
+    sub_label("Finish & budget")
+    f1, f2, f3 = st.columns(3)
+    room_pref = f1.selectbox("Room size preference", ROOM_PREFS)
+    tier = f2.selectbox("Finish tier", TIERS, index=1)
+    budget = f3.number_input("Target budget (PKR millions, optional)", min_value=0.0, max_value=1000.0,
+                             value=0.0, step=0.5, format="%.1f", help="Leave at 0 for no target.")
+    custom = st.text_area("Custom instructions", max_chars=1000, height=90,
+                          placeholder="e.g. Ground floor bedroom for elderly parents; open American kitchen; "
+                                      "basement home theater & store")
+
+    params = {
+        "plot_w": float(plot_w), "plot_l": float(plot_l), "preset": st.session_state["preset"],
+        "facing": facing, "basement": basement == "Yes", "basement_purpose": basement_purpose,
+        "floors": floors, "bedrooms_ground": int(bed_ground), "bedrooms_first": int(bed_first),
+        "bedrooms": int(bed_ground) + int(bed_first), "washrooms": int(washrooms), "stores": int(stores),
+        "balcony": balcony == "Yes", "extras": list(extras), "room_pref": room_pref, "tier": tier,
+        "budget": float(budget), "custom": custom.strip()[:1000], "model": model,
+    }
+    errors, warnings = validate_inputs(params)
+    for msg in errors:
+        st.error(msg)
+    for msg in warnings:
+        st.warning(msg)
+    b1, _ = st.columns([1.3, 3])
+    generate = b1.button("Generate Architectural Plan", key="gen_btn", width="stretch", type="primary",
+                         disabled=bool(errors))
+    return params, errors, generate
 
 
 def kpi_card(label, value, sub):
@@ -1573,10 +1657,10 @@ def render_kpis(design):
 
 def render_tab_3d(design, theme, idx):
     c1, c2 = st.columns([1, 2])
-    cutaway = c1.toggle("🏠 Dollhouse Cutaway (55% wall height)", value=False, key="cutaway")
+    cutaway = c1.toggle("Dollhouse Cutaway (55% wall height)", value=False, key="cutaway")
     floor_filter = c2.radio("Floor filter", ["All Levels", "Basement Only", "Ground Floor Only", "First Floor Only"],
                             horizontal=True, key="floor_filter")
-    camera = st.radio("📷 Camera Angle", list(CAMERA_PRESETS), horizontal=True, key="cam_3d")
+    camera = st.radio("Camera Angle", list(CAMERA_PRESETS), horizontal=True, key="cam_3d")
     fig = build_3d_figure(design, theme, floor_filter, cutaway, camera)
     if len(fig.data) <= 2:
         st.info("There are no rooms on the selected level in this design.")
@@ -1598,7 +1682,7 @@ def render_tab_2d(design, theme, idx):
     floor = next(fl for fl, name in FLOOR_NAMES.items() if name == choice)
     desc = design["entrance"].get("description")
     st.markdown(
-        f'<div class="banner">🚪 Main Entrance: front boundary, ~{fmt(design["entrance"]["x"])} ft from the left • '
+        f'<div class="banner">Main Entrance: front boundary, ~{fmt(design["entrance"]["x"])} ft from the left • '
         f'Plot Facing: <b>{esc(p["facing"])}</b>'
         f'{" • " + esc(desc) if desc else ""}<br>'
         f'<span style="font-weight:400">Drawing convention: road/front of the plot is at the bottom of the plan.</span></div>',
@@ -1610,28 +1694,28 @@ def render_tab_2d(design, theme, idx):
 
 def render_tab_exterior(design, theme, idx):
     p = design["params"]
-    camera = st.radio("📷 Camera Angle", list(CAMERA_PRESETS), horizontal=True, key="cam_ext")
+    camera = st.radio("Camera Angle", list(CAMERA_PRESETS), horizontal=True, key="cam_ext")
     st.plotly_chart(build_exterior_figure(design, theme, camera), width="stretch", theme=None, key=f"figext_{idx}")
     st.caption(f"{p['tier']} • {p['floors']} above-ground floor(s) • Basement: {'Yes' if p['basement'] else 'No'} • "
                f"Balcony: {'Yes' if p['balcony'] else 'No'} • Plot {fmt(p['plot_w'])}' × {fmt(p['plot_l'])}'. "
                "Idealised massing generated from your room layout — not a construction drawing.")
     text = design["notes"].get("elevation")
     label = "AI Exterior Elevation" if text else "Exterior Elevation (auto-summary)"
-    st.markdown(f'<div class="note-card"><b>🏡 {label}</b><br>{esc(text or fallback_elevation(design))}</div>',
+    st.markdown(f'<div class="note-card"><b>{label}</b><br>{esc(text or fallback_elevation(design))}</div>',
                 unsafe_allow_html=True)
 
 
 def render_tab_schedule(design, theme, idx):
     p = design["params"]
     df = schedule_dataframe(design)
-    st.markdown("#### 📋 Room Schedule")
+    sub_label("Room schedule")
     st.dataframe(style_df(df, theme), width="stretch", hide_index=True)
     per_floor = df.groupby("Floor", sort=False)["Area (sq. ft.)"].sum()
     st.caption(" • ".join(f"{fl}: {area:,.0f} sq. ft." for fl, area in per_floor.items())
                + f" • Total: {df['Area (sq. ft.)'].sum():,.0f} sq. ft.")
 
     costs = compute_costs(design)
-    st.markdown("#### 💰 Material & Cost Breakdown (PKR)")
+    sub_label("Bill of quantities — cost breakdown (PKR)")
     m1, m2, m3 = st.columns(3)
     m1.metric("Estimated total", f"PKR {costs['total'] / 1e6:.2f} M")
     m2.metric(f"Rate — {costs['tier']}", f"PKR {costs['rate']:,}/sq. ft.")
@@ -1649,32 +1733,35 @@ def render_tab_schedule(design, theme, idx):
     st.caption("Indicative figures using approximate 2026 Pakistan market rates. Basement is weighted ×1.25, "
                "balcony ×0.6, car porch ×0.35, lawn ×0.1. Always obtain contractor quotations.")
 
-    st.markdown("#### 🧭 AI Architectural Notes")
+    sub_label("Architectural notes")
     if design.get("summary"):
         st.markdown(f'<div class="note-card"><b>Concept</b><br>{esc(design["summary"])}</div>', unsafe_allow_html=True)
-    for title, key in (("☀️ Sunlight", "sunlight"), ("🌬️ Ventilation", "ventilation"), ("🏗️ Structural flow", "structure")):
+    for title, key in (("Sunlight", "sunlight"), ("Ventilation", "ventilation"), ("Structural flow", "structure")):
         st.markdown(f'<div class="note-card"><b>{title}</b><br>{esc(design["notes"].get(key) or "No notes provided.")}</div>',
                     unsafe_allow_html=True)
 
 
 def handle_generate(params):
+    """Run a generation; return True when a new version was added."""
     try:
-        with st.spinner("🧠 ArchiVision is drafting your design…"):
+        with st.spinner("Drafting the plan..."):
             data = run_ai(params["model"], build_generation_prompt(params))
             design = build_design(data, params, params["model"], "Initial design", check_counts=True)
         add_version(design, "Initial design")
         flash("success", f"{design['label']} generated with {params['model']}.")
+        return True
     except AIError as exc:
         st.error(str(exc))
     except ValueError as exc:
-        st.error(f"The AI produced a layout that could not be used: {exc}. Please try again.")
+        st.error(f"The model produced a layout that could not be used: {exc}. Please try again.")
     except Exception as exc:  # noqa: BLE001
         st.error(f"Unexpected error while generating the design: {exc}")
+    return False
 
 
 def handle_modify(design, request, model):
     try:
-        with st.spinner("✏️ Refining the existing design…"):
+        with st.spinner("Refining the existing design..."):
             data = run_ai(model, build_modify_prompt(design, request))
             new_design = build_design(data, design["params"], model, f"Modify: {request[:60]}", check_counts=False)
         add_version(new_design, f"Refined: {request[:40]}")
@@ -1683,90 +1770,103 @@ def handle_modify(design, request, model):
     except AIError as exc:
         st.error(str(exc))
     except ValueError as exc:
-        st.error(f"The AI produced a layout that could not be used: {exc}. Please rephrase and try again.")
+        st.error(f"The model produced a layout that could not be used: {exc}. Please rephrase and try again.")
     except Exception as exc:  # noqa: BLE001
         if type(exc).__name__ in ("RerunException", "StopException"):
             raise
         st.error(f"Unexpected error while modifying the design: {exc}")
 
 
-def render_welcome(model):
-    st.info("👈 Set your plot, rooms and finish tier in the sidebar, then press **🚀 Generate Design** — "
-            "or try a one-click demo below. You can also restore a saved `.json` project from the sidebar.")
-    st.markdown("#### ⚡ One-click demo designs")
+def render_quickstart(model):
+    section("Quick-start briefs")
     for i, (col, name) in enumerate(zip(st.columns(3), DEMO_PRESETS)):
         with col:
             st.markdown(f'<div class="note-card"><b>{esc(name)}</b><br>{esc(DEMO_BLURBS[name])}</div>',
                         unsafe_allow_html=True)
             if st.button(name, key=f"demo_{i}", width="stretch"):
-                before = len(st.session_state["history"])
-                handle_generate(demo_params(name, model))
-                if len(st.session_state["history"]) > before:
+                if handle_generate(demo_params(name, model)):
+                    st.session_state["view"] = "results"
                     st.rerun()
-    st.markdown("**What you get:** an interactive 3D model (basement → first floor), a color-coded 2D blueprint, "
-                "a realistic 3D exterior, a room schedule, a PKR cost breakdown and AI architectural notes — "
-                "all refinable in plain English.")
+    st.caption("Each brief sends a preset programme to the selected model; the result opens in the workspace.")
+
+
+def render_results(theme, model):
+    history = st.session_state["history"]
+    st.session_state["active_idx"] = min(st.session_state["active_idx"], len(history) - 1)
+    labels = [f"{d['label']} · {d['kind']}" for d in history]
+    top1, top2, top3 = st.columns([3, 1.3, 1.3])
+    selected = top1.selectbox("Saved designs history", labels, index=st.session_state["active_idx"])
+    st.session_state["active_idx"] = labels.index(selected)
+    idx = st.session_state["active_idx"]
+    design = history[idx]
+    slug = design["label"].lower().replace(" ", "_")
+    top2.write("")
+    top2.download_button("Download project (.json)", data=project_json(design),
+                         file_name=f"archivision3d_{slug}.json", mime="application/json", width="stretch")
+    top3.write("")
+    top3.download_button("Download report (.txt)", data=generate_report(design),
+                         file_name=f"archivision3d_report_{slug}.txt", mime="text/plain", width="stretch")
+
+    if design.get("warnings"):
+        with st.expander(f"{len(design['warnings'])} automatic layout adjustment(s)"):
+            for msg in design["warnings"]:
+                st.write(f"• {msg}")
+
+    render_kpis(design)
+    st.write("")
+    tab1, tab2, tab3, tab4 = st.tabs(["02 // 3D MASSING", "03 // FLOOR PLAN", "04 // EXTERIOR ELEVATION",
+                                      "05 // SCHEDULE & BOQ"])
+    with tab1:
+        render_tab_3d(design, theme, idx)
+    with tab2:
+        render_tab_2d(design, theme, idx)
+    with tab3:
+        render_tab_exterior(design, theme, idx)
+    with tab4:
+        render_tab_schedule(design, theme, idx)
+
+    section("Refine this design")
+    with st.form("modify_form", clear_on_submit=True):
+        request = st.text_input("Describe the change",
+                                placeholder="e.g. Make the kitchen bigger and move the study to the first floor",
+                                max_chars=500)
+        submitted = st.form_submit_button("Apply modification")
+    st.caption("The model edits the current layout instead of starting over. Level counts (basement / floors) are "
+               "fixed by the original brief — generate a new plan to change them.")
+    if submitted:
+        if not request.strip():
+            st.warning("Please describe the change you want first.")
+        else:
+            handle_modify(design, request.strip(), model)
 
 
 def main():
     init_state()
-    theme, params, errors, generate = render_sidebar()
+    theme, model = render_sidebar()
     render_hero()
-    show_flash()
-
-    if generate:
-        handle_generate(params)
-
     history = st.session_state["history"]
     if not history:
-        render_welcome(params["model"])
+        st.session_state["view"] = "setup"
+    view = st.session_state["view"]
+    show_flash()
+
+    if view == "results":
+        b1, _ = st.columns([1.3, 3])
+        b1.button("← Back to Plot Setup", key="back_setup", type="primary", width="stretch", on_click=go_setup)
+    elif history:
+        b1, _ = st.columns([1.3, 3])
+        b1.button("Resume current design →", key="resume_design", width="stretch", on_click=go_results)
+
+    with st.expander("01 // PLOT & SPATIAL BRIEF", expanded=(view == "setup")):
+        params, errors, generate = render_configurator(model)
+    if generate and handle_generate(params):
+        st.session_state["view"] = "results"
+        st.rerun()
+
+    if view == "setup":
+        render_quickstart(model)
     else:
-        st.session_state["active_idx"] = min(st.session_state["active_idx"], len(history) - 1)
-        labels = [f"{d['label']} · {d['kind']}" for d in history]
-        top1, top2, top3 = st.columns([3, 1.3, 1.3])
-        selected = top1.selectbox("🕘 Saved Designs History", labels, index=st.session_state["active_idx"])
-        st.session_state["active_idx"] = labels.index(selected)
-        idx = st.session_state["active_idx"]
-        design = history[idx]
-        slug = design["label"].lower().replace(" ", "_")
-        top2.write("")
-        top2.download_button("💾 Download Project (.json)", data=project_json(design),
-                             file_name=f"archivision3d_{slug}.json", mime="application/json", width="stretch")
-        top3.write("")
-        top3.download_button("📄 Download Report (.txt)", data=generate_report(design),
-                             file_name=f"archivision3d_report_{slug}.txt", mime="text/plain", width="stretch")
-
-        if design.get("warnings"):
-            with st.expander(f"⚠️ {len(design['warnings'])} automatic layout adjustment(s)"):
-                for msg in design["warnings"]:
-                    st.write(f"• {msg}")
-
-        render_kpis(design)
-        st.write("")
-        tab1, tab2, tab3, tab4 = st.tabs(["🧊 3D Building Model", "📐 2D Floor Blueprint",
-                                          "📊 Engineering, Cost & Schedule", "🏡 Final House Look (3D Exterior)"])
-        with tab1:
-            render_tab_3d(design, theme, idx)
-        with tab2:
-            render_tab_2d(design, theme, idx)
-        with tab3:
-            render_tab_schedule(design, theme, idx)
-        with tab4:
-            render_tab_exterior(design, theme, idx)
-
-        st.markdown("### ✏️ Modify / Refine This Design")
-        with st.form("modify_form", clear_on_submit=True):
-            request = st.text_input("Describe the change",
-                                    placeholder="e.g. Make the kitchen bigger and move the study to the first floor",
-                                    max_chars=500)
-            submitted = st.form_submit_button("✏️ Modify / Refine This Design")
-        st.caption("The AI edits the current layout instead of starting over. Level counts (basement / floors) are "
-                   "fixed by the original inputs — generate a new design to change them.")
-        if submitted:
-            if not request.strip():
-                st.warning("Please describe the change you want first.")
-            else:
-                handle_modify(design, request.strip(), params["model"])
+        render_results(theme, model)
 
     st.markdown(f'<div class="av-footer">{esc(FOOTER_TEXT)}</div>', unsafe_allow_html=True)
 
