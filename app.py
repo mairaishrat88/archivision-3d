@@ -1572,16 +1572,15 @@ def render_sidebar():
 def render_configurator(model):
     """Studio configurator on the main page. Returns (params, errors, generate_clicked)."""
         sub_label("Plot")
-    p1, p2 = st.columns([2, 1])
-    p1.selectbox("Plot size preset", list(PLOT_PRESETS), key="preset", on_change=on_preset_change)
-    facing = p2.selectbox("Facing direction", FACINGS, index=0,
-                          help="Front (road side) of the plot — used for sun, Qibla and ventilation.")
-    c1, c2 = st.columns(2)
-    plot_w = c1.number_input("Width (ft)", min_value=0.0, max_value=MAX_PLOT_SIDE, step=1.0, format="%.1f",
-                             key="plot_w", on_change=on_dim_change)
-    plot_l = c2.number_input("Length (ft)", min_value=0.0, max_value=MAX_PLOT_SIDE, step=1.0, format="%.1f",
-                             key="plot_l", on_change=on_dim_change)
-
+        p1, p2 = st.columns([2, 1])
+        p1.selectbox("Plot size preset", list(PLOT_PRESETS), key="preset", on_change=on_preset_change)
+        facing = p2.selectbox("Facing direction", FACINGS, index=0,
+                              help="Front (road side) of the plot — used for sun, Qibla and ventilation.")
+        c1, c2 = st.columns(2)
+        plot_w = c1.number_input("Width (ft)", min_value=0.0, max_value=MAX_PLOT_SIDE, step=1.0, format="%.1f",
+                                 key="plot_w", on_change=on_dim_change)
+        plot_l = c2.number_input("Length (ft)", min_value=0.0, max_value=MAX_PLOT_SIDE, step=1.0, format="%.1f",
+                                 key="plot_l", on_change=on_dim_change)
     if plot_w > 0 and plot_l > 0:
         st.caption(f"Plot area: {plot_w * plot_l:,.0f} sq. ft. (about {plot_w * plot_l / MARLA_SQFT:.1f} Marla)")
 
